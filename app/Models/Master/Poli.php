@@ -16,5 +16,6 @@ class Poli extends Model
     protected $fillable = [
         'nama_poli',
         'kode_poli',
+        'is_active',
     ];
 }

@@ -75,13 +75,9 @@ class AuthController extends Controller
         $user = JWTAuth::user();
 
         return response()->json([
-            'status' => 200,
-            'message' => 'Data pengguna berhasil diambil',
-            'data' => [
-                'id' => $user->id,
-                'nip' => $user->nip,
-                'name' => $user->name,
-            ]
+            'id'   => $user->id,
+            'nip'  => $user->nip,
+            'name' => $user->name,
         ]);
     }
 

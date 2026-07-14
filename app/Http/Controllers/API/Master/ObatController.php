@@ -10,7 +10,7 @@ class ObatController extends Controller
 {
     public function index()
     {
-        $data = Obat::orderBy('nama_obat', 'asc')->get();
+        $data = Obat::orderBy('kode_obat', 'asc')->get();
         return response()->json([
             'status' => 200,
             'message' => 'Data Semua Obat',
@@ -45,7 +45,14 @@ class ObatController extends Controller
             'satuan' => 'required|string|max:50',
         ]);
 
-        $data = Obat::create($request->all());
+        $data = Obat::create([
+            'kode_obat' => $request->kode_obat,
+            'nama_obat' => $request->nama_obat,
+            'stok' => $request->stok,
+            'harga' => $request->harga,
+            'satuan' => $request->satuan,
+            'is_active' => $request->is_active
+        ]);
 
         if ($data) {
             return response()->json([
@@ -65,27 +72,34 @@ class ObatController extends Controller
     {
         $data = Obat::find($obat_id);
         if ($data) {
-            $request->validate([
-                'kode_obat' => 'required|string|max:10 ' . $obat_id . ',obat_id',
-                'nama_obat' => 'required|string|max:255',
-                'stok' => 'required|integer',
-                'harga' => 'required|numeric',
-                'satuan' => 'required|string|max:50',
-            ]);
-
-            $data->update($request->all());
-
             return response()->json([
                 'status' => 200,
-                'message' => 'Data Obat Berhasil Diupdate',
-                'data' => $data
-            ]);
-        } else {
-            return response()->json([
-                'status' => 404,
-                'message' => 'Data Obat Tidak Ditemukan'
-            ]);
+                'message' => 'Data Obat Ditemukan',
+            ], 404);
         }
+
+        $request->validate([
+            'kode_obat' => 'required|string|max:10 ' . $obat_id . ',obat_id',
+            'nama_obat' => 'required|string|max:255',
+            'stok' => 'required|integer',
+            'harga' => 'required|numeric',
+            'satuan' => 'required|string|max:50',
+        ]);
+
+        $data->update([
+            'kode_obat' => $request->kode_obat,
+            'nama_obat' => $request->nama_obat,
+            'stok' => $request->stok,
+            'harga' => $request->harga,
+            'satuan' => $request->satuan,
+            'is_active' => $request->is_active
+        ]);
+
+        return response()->json([
+            'status' => 200,
+            'message' => 'Data Obat Berhasil Diupdate',
+            'data' => $data->fresh(),
+        ]);
     }
 
     public function destroy($obat_id)
@@ -107,25 +121,49 @@ class ObatController extends Controller
 
     public function count()
     {
+        $total = Obat::count();
+
+        $aktif = Obat::where('is_active', true)->count();
+
+        $nonaktif = Obat::where('is_active', false)->count();
+
         return response()->json([
             'status' => true,
+            'message' => 'Jumlah data obat',
             'data' => [
-                'total' => Obat::count()
+                'total' => $total,
+                'aktif' => $aktif,
+                'nonaktif' => $nonaktif,
             ]
         ]);
     }
 
     public function search(Request $request)
     {
-        $query = $request->input('query');
-        $data = Obat::where('nama_obat', 'ILIKE', "%{$query}%")
-            ->orWhere('kode_obat', 'ILIKE', "%{$query}%")
-            ->orderBy('nama_obat', 'asc')
-            ->get();
+        $query = Obat::query();
+
+        if ($request->filled('keyword')) {
+            $keyword = $request->keyword;
+
+            $query->where(function ($q) use ($keyword) {
+                $q->where('nama_obat', 'ILIKE', "%{$keyword}%")
+                    ->orWhere('kode_obat', 'ILIKE', "%{$keyword}%");
+            });
+        }
+
+        if ($request->has('status')) {
+            $query->where('is_active', filter_var($request->status, FILTER_VALIDATE_BOOLEAN));
+        }
+
+        if ($request->filled('kode_obat')) {
+            $query->where('kode_obat', $request->kode_obat);
+        }
+
+        $data = $query->orderBy('kode_obat')->get();
 
         return response()->json([
             'status' => 200,
-            'message' => 'Hasil Pencarian Obat',
+            'message' => 'Data Obat Ditemukan',
             'data' => $data
         ]);
     }

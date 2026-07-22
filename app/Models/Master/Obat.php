@@ -19,5 +19,6 @@ class Obat extends Model
         'stok',
         'harga',
         'satuan',
+        'is_active',
     ];
 }

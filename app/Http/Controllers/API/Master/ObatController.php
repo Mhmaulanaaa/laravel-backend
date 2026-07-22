@@ -71,15 +71,15 @@ class ObatController extends Controller
     public function update(Request $request, $obat_id)
     {
         $data = Obat::find($obat_id);
-        if ($data) {
+        if (!$data) {
             return response()->json([
-                'status' => 200,
-                'message' => 'Data Obat Ditemukan',
+                'status' => 404,
+                'message' => 'Data Obat Tidak Ditemukan',
             ], 404);
         }
 
         $request->validate([
-            'kode_obat' => 'required|string|max:10 ' . $obat_id . ',obat_id',
+            'kode_obat' => 'required|string|max:10',
             'nama_obat' => 'required|string|max:255',
             'stok' => 'required|integer',
             'harga' => 'required|numeric',
@@ -151,12 +151,19 @@ class ObatController extends Controller
             });
         }
 
-        if ($request->has('status')) {
-            $query->where('is_active', filter_var($request->status, FILTER_VALIDATE_BOOLEAN));
-        }
-
         if ($request->filled('kode_obat')) {
             $query->where('kode_obat', $request->kode_obat);
+        }
+
+        if ($request->filled('satuan')) {
+            $query->where('satuan', $request->satuan);
+        }
+
+        if ($request->has('is_active')) {
+            $query->where(
+                'is_active',
+                filter_var($request->is_active, FILTER_VALIDATE_BOOLEAN)
+            );
         }
 
         $data = $query->orderBy('kode_obat')->get();

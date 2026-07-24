@@ -12,7 +12,7 @@ class Obat extends Model
 
     protected $table = 'master.obat';
     protected $primaryKey = 'obat_id';
-    public $timestamps = false;
+    public $incrementing = false;
     protected $fillable = [
         'kode_obat',
         'nama_obat',

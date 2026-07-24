@@ -50,6 +50,7 @@ Route::middleware('auth:api')->group(function () {
         Route::get('/obat', [ObatController::class, 'index']);
         Route::get('/obat/count', [ObatController::class, 'count']);
         Route::get('/obat/search', [ObatController::class, 'search']);
+        Route::get('/obat/optionsobat', [ObatController::class, 'optionsobat']);
         Route::get('/obat/{obat_id}', [ObatController::class, 'show']);
         Route::post('/obat/create', [ObatController::class, 'store']);
         Route::put('/obat/update/{obat_id}', [ObatController::class, 'update']);

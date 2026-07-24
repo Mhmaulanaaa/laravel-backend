@@ -5,12 +5,17 @@ namespace App\Http\Controllers\API\Master;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Models\Master\Obat;
+use Carbon\Carbon;
 
 class ObatController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        $data = Obat::orderBy('kode_obat', 'asc')->get();
+        $perPage = $request->get('per_page', 5);
+
+        $data = Obat::orderBy('kode_obat', 'asc')
+            ->paginate($perPage);
+
         return response()->json([
             'status' => 200,
             'message' => 'Data Semua Obat',
@@ -38,15 +43,26 @@ class ObatController extends Controller
     public function store(Request $request)
     {
         $request->validate([
-            'kode_obat' => 'required|string|max:10',
             'nama_obat' => 'required|string|max:255',
             'stok' => 'required|integer',
             'harga' => 'required|numeric',
             'satuan' => 'required|string|max:50',
         ]);
 
+        $lastKode = Obat::orderBy('obat_id', 'desc')
+            ->value('kode_obat');
+
+
+        if ($lastKode) {
+            $number = intval(substr($lastKode, 2)) + 1;
+        } else {
+            $number = 1;
+        }
+        $kodeObat = 'OB' . str_pad($number, 3, '0', STR_PAD_LEFT);
+
+
         $data = Obat::create([
-            'kode_obat' => $request->kode_obat,
+            'kode_obat' => $kodeObat,
             'nama_obat' => $request->nama_obat,
             'stok' => $request->stok,
             'harga' => $request->harga,
@@ -92,7 +108,8 @@ class ObatController extends Controller
             'stok' => $request->stok,
             'harga' => $request->harga,
             'satuan' => $request->satuan,
-            'is_active' => $request->is_active
+            'is_active' => $request->is_active,
+            'updated_at' => Carbon::now(),
         ]);
 
         return response()->json([
@@ -166,11 +183,40 @@ class ObatController extends Controller
             );
         }
 
-        $data = $query->orderBy('kode_obat')->get();
+        $data = $query
+            ->orderBy('kode_obat')
+            ->limit(5)
+            ->get();
 
         return response()->json([
             'status' => 200,
             'message' => 'Data Obat Ditemukan',
+            'data' => $data
+        ]);
+    }
+
+    public function optionsobat(Request $request)
+    {
+        $query = Obat::query()
+            ->where('is_active', true);
+
+        if ($request->filled('keyword')) {
+            $keyword = $request->keyword;
+
+            $query->where(function ($q) use ($keyword) {
+                $q->where('kode_obat', 'ILIKE', "%{$keyword}%")
+                    ->orWhere('nama_obat', 'ILIKE', "%{$keyword}%");
+            });
+        }
+
+        $data = $query
+            ->orderBy('kode_obat')
+            ->get([
+                'kode_obat',
+                'nama_obat'
+            ]);
+
+        return response()->json([
             'data' => $data
         ]);
     }

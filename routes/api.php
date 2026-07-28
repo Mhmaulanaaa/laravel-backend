@@ -4,6 +4,14 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\Master\PoliController;
 use App\Http\Controllers\Api\Master\ObatController;
+use App\Http\Controllers\Api\Transaksi\InovasiController;
+
+// Public Controllers
+use App\Http\Controllers\Public\LandingController;
+
+Route::prefix('public')->group(function () {
+    Route::get('/home', [LandingController::class, 'home']);
+});
 
 /*
 |--------------------------------------------------------------------------
@@ -34,7 +42,7 @@ Route::middleware('auth:api')->group(function () {
         Route::post('/logout', [AuthController::class, 'logout']);
     });
 
-    // Master Route Protected JWT Services
+    // Master & Transaksi Route Protected JWT Services
     Route::prefix('master')->group(function () {
 
         // POLI
@@ -55,5 +63,18 @@ Route::middleware('auth:api')->group(function () {
         Route::post('/obat/create', [ObatController::class, 'store']);
         Route::put('/obat/update/{obat_id}', [ObatController::class, 'update']);
         Route::delete('/obat/delete/{obat_id}', [ObatController::class, 'destroy']);
+    });
+
+    Route::prefix('transaksi')->group(function () {
+
+        // INOVASI
+        Route::get('/inovasi', [InovasiController::class, 'index']);
+        Route::get('/inovasi/count', [InovasiController::class, 'count']);
+        Route::get('/inovasi/search', [InovasiController::class, 'search']);
+        Route::get('/inovasi/optionsinovasi', [InovasiController::class, 'optionsinovasi']);
+        Route::get('/inovasi/{inovasi_id}', [InovasiController::class, 'show']);
+        Route::post('/inovasi/create', [InovasiController::class, 'store']);
+        Route::put('/inovasi/update/{inovasi_id}', [InovasiController::class, 'update']);
+        Route::delete('/inovasi/delete/{inovasi_id}', [InovasiController::class, 'destroy']);
     });
 });

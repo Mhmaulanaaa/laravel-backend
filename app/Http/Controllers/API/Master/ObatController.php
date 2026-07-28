@@ -188,11 +188,19 @@ class ObatController extends Controller
             ->limit(5)
             ->get();
 
+        if ($data->isEmpty()) {
+            return response()->json([
+                'status' => 404,
+                'message' => 'Data Obat Tidak Ditemukan',
+                'data' => []
+            ], 404);
+        }
+
         return response()->json([
             'status' => 200,
             'message' => 'Data Obat Ditemukan',
             'data' => $data
-        ]);
+        ], 200);
     }
 
     public function optionsobat(Request $request)

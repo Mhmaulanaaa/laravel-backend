@@ -8,9 +8,18 @@ use App\Http\Controllers\Api\Transaksi\InovasiController;
 
 // Public Controllers
 use App\Http\Controllers\Public\LandingController;
+use App\Http\Controllers\Public\InovasiPublicController;
 
 Route::prefix('public')->group(function () {
     Route::get('/home', [LandingController::class, 'home']);
+
+    Route::get('/landing/inovasi/{id}', [LandingController::class, 'detail']);
+
+    Route::get('/inovasi', [InovasiPublicController::class, 'index']);
+
+    Route::get('/inovasi/{id}', [InovasiPublicController::class, 'show']);
+
+    Route::get('/inovasi-search', [InovasiPublicController::class, 'search']);
 });
 
 /*

@@ -36,4 +36,38 @@ class LandingController extends Controller
             ]
         ]);
     }
+
+    public function detail($id): JsonResponse
+    {
+        $inovasi = Inovasi::query()
+            ->where('inovasi_id', $id)
+            ->where('is_active', true)
+            ->where('is_delete', false)
+            ->first();
+
+
+        if (!$inovasi) {
+            return response()->json([
+                'status' => false,
+                'message' => 'Data inovasi tidak ditemukan'
+            ], 404);
+        }
+
+
+        return response()->json([
+            'status' => true,
+            'message' => 'Detail inovasi',
+            'data' => [
+                'inovasi_id' => $inovasi->inovasi_id,
+                'kode_inovasi' => $inovasi->kode_inovasi,
+                'judul' => $inovasi->judul,
+                'deskripsi' => $inovasi->deskripsi,
+                'image' => $inovasi->file
+                    ? asset('uploads/inovasi/' . $inovasi->file)
+                    : null,
+                'tanggal' => $inovasi->tanggal,
+                'created_at' => $inovasi->created_at,
+            ]
+        ]);
+    }
 }

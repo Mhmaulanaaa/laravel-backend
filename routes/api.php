@@ -5,21 +5,31 @@ use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\Master\PoliController;
 use App\Http\Controllers\Api\Master\ObatController;
 use App\Http\Controllers\Api\Transaksi\InovasiController;
+use App\Http\Controllers\Api\Transaksi\SoetomoNewsController;
 
 // Public Controllers
 use App\Http\Controllers\Public\LandingController;
 use App\Http\Controllers\Public\InovasiPublicController;
+use App\Http\Controllers\Public\SoetomoNewsPublicController;
 
 Route::prefix('public')->group(function () {
     Route::get('/home', [LandingController::class, 'home']);
 
     Route::get('/landing/inovasi/{id}', [LandingController::class, 'detail']);
 
+    // Inovasi
     Route::get('/inovasi', [InovasiPublicController::class, 'index']);
 
     Route::get('/inovasi/{id}', [InovasiPublicController::class, 'show']);
 
     Route::get('/inovasi-search', [InovasiPublicController::class, 'search']);
+
+    // SoetomoNews
+    Route::get('/soetomo-news', [SoetomoNewsPublicController::class, 'index']);
+
+    Route::get('/soetomo-news/{id}', [SoetomoNewsPublicController::class, 'show']);
+
+    Route::get('/soetomo-news-search', [SoetomoNewsPublicController::class, 'search']);
 });
 
 /*
@@ -85,5 +95,15 @@ Route::middleware('auth:api')->group(function () {
         Route::post('/inovasi/create', [InovasiController::class, 'store']);
         Route::put('/inovasi/update/{inovasi_id}', [InovasiController::class, 'update']);
         Route::delete('/inovasi/delete/{inovasi_id}', [InovasiController::class, 'destroy']);
+
+        // SOETOMO NEWS
+        Route::get('/soetomo-news', [SoetomoNewsController::class, 'index']);
+        Route::get('/soetomo-news/count', [SoetomoNewsController::class, 'count']);
+        Route::get('/soetomo-news/search', [SoetomoNewsController::class, 'search']);
+        Route::get('/soetomo-news/optionssoetomonews', [SoetomoNewsController::class, 'optionssoetomonews']);
+        Route::get('/soetomo-news/{soetomo_news_id}', [SoetomoNewsController::class, 'show']);
+        Route::post('/soetomo-news/create', [SoetomoNewsController::class, 'store']);
+        Route::put('/soetomo-news/update/{soetomo_news_id}', [SoetomoNewsController::class, 'update']);
+        Route::delete('/soetomo-news/delete/{soetomo_news_id}', [SoetomoNewsController::class, 'destroy']);
     });
 });
